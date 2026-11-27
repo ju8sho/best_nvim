@@ -67,9 +67,15 @@ local extras = {
   ["carbonfox"] = { "nightfox", "dark" },
 }
 
+-- Ikkala funksiya bir-birini chaqiradi: eski state formati `resolve` ga,
+-- `resolve("system")` esa joriy oilani olish uchun `parse_state` ga murojaat qiladi.
+-- Shuning uchun ularni oldindan e'lon qilamiz — aks holda Lua ularni global deb
+-- o'qib, eski faylda "attempt to call global 'resolve'" xatosini beradi.
+local parse_state, resolve
+
 ---State faylini o'qish (eski format bilan mos: auto -> system).
 ---@return string family, "system"|"dark"|"light" mode, string variant
-local function parse_state()
+parse_state = function()
   local ok, lines = pcall(vim.fn.readfile, state)
   if not ok or type(lines) ~= "table" or not lines[1] or lines[1] == "" then
     return "jb", "system", ""
@@ -103,7 +109,7 @@ end
 ---Ismni oila + rejim + aniq variantga ajratish.
 ---@param name string
 ---@return string family, "system"|"dark"|"light" mode, string variant
-local function resolve(name)
+resolve = function(name)
   if not name or name == "" then
     return "jb", "system", ""
   end
@@ -375,8 +381,9 @@ local function tweak_jb(bg)
   patch_hl("@type.parameter_lifetime.rust", { fg = rust_lifetime, italic = true })
   patch_hl("@lsp.type.lifetime.rust", { fg = rust_lifetime, italic = true })
 
-  -- Self parameter
-  patch_hl("@variable.parameter.rust", { fg = rust_self })
+  -- Self parameter: Treesitter `self` ni @variable.builtin deb oladi,
+  -- oddiy parametrlar esa @variable.parameter. Faqat self pushti bo'lishi kerak —
+  -- barcha parametrlarni pushti qilish IntelliJ uslubiga zid edi.
   patch_hl("@variable.builtin.rust", { fg = rust_self })
 
   -- Module/Crate
