@@ -27,7 +27,7 @@ Rust ish oqimiga moslashtirilgan LazyVim konfiguratsiyasi. Asosiy xususiyatlar:
 
 ```bash
 # Fedorda ham, Ubuntuda ham bir xil yo'l — sozlamalar yo'qolmaydi
-git clone https://github.com/ju8sho/nvim.git ~/.config/nvim
+git clone https://github.com/ju8sho/best_nvim.git ~/.config/nvim
 ```
 
 > Agar `~/.config/nvim` allaqachon mavjud bo'lsa, avval uning nusxasini saqlab qo'ying
