@@ -1,0 +1,16 @@
+tt.*
+.tests
+doc/tags
+debug
+.repro
+foo.*
+*.log
+data
+
+# Mahalliy agent xotirasi — faqat shu mashinada qoladi
+.agent/
+
+# Editor chiqindilari
+*.swp
+*.swo
+.DS_Store
