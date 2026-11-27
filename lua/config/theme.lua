@@ -104,6 +104,8 @@ local function write_state(family, mode, variant)
     lines[3] = variant
   end
   pcall(vim.fn.writefile, lines, state)
+  -- Statusline indikatori faylni har renderda qayta o'qimaslik uchun keshlanadi.
+  M._status = family .. " · " .. mode
 end
 
 ---Ismni oila + rejim + aniq variantga ajratish.
@@ -192,6 +194,13 @@ end
 ---@return string family, "system"|"dark"|"light" mode, string variant
 function M.current()
   return parse_state()
+end
+
+---Statusline uchun qisqa indikator: `jb · system`.
+---Fayl o'qish har renderda sodir bo'lmasligi uchun kesh ishlatiladi.
+---@return string
+function M.status()
+  return M._status or "jb · system"
 end
 
 ---Picker uchun qisqartirilgan variant nomi: `catppuccin-mocha` -> `mocha`.
@@ -318,6 +327,8 @@ local function tweak_jb(bg)
   local rust_field     = dark and "#C77DBB" or "#8B4D7D"  -- InstanceField
   local rust_mut_param = dark and "#A9B7C6" or "#6D7580"  -- MutableParameter underline
   local rust_unsafe_bg = dark and "#462C24" or "#F5D6D6"  -- UnsafeCode background
+  local rust_punct_fg = dark and "#A0A3AB" or "#6D7580"  -- Operator/punctuation
+  local tab_selected_bg = dark and "#243656" or "#E4EBFC"  -- Faol tab (TabLineSel)
 
   -- Explorer va boshqa panellar foni — editor bilan bir xil.
   patch_hl("SnacksPickerList", { bg = editor_bg })
@@ -336,15 +347,29 @@ local function tweak_jb(bg)
   patch_hl("WinSeparator", { fg = border_soft })
   patch_hl("FloatBorder", { fg = border })
 
+  -- Yuqori breadcrumbs (winbar): IntelliJ dagi kabi xira, fon editor bilan bir xil.
+  patch_hl("WinBar", { fg = muted_fg, bg = editor_bg })
+  patch_hl("WinBarNC", { fg = dark and "#5B6068" or "#A0A3AB", bg = editor_bg })
+
   -- Inlay hints (tip ko'rsatgichlari) — fon yo'q, faqat matn rangi.
   -- IntelliJ da "TextWithoutBackground" ishlatiladi.
   local inlay_fg = dark and "#727782" or "#828593"  -- TextWithoutBackground
   patch_hl("LspInlayHint", { fg = inlay_fg, bg = editor_bg })
   patch_hl("LspInlayHintParameter", { fg = inlay_fg, bg = editor_bg })
   patch_hl("LspInlayHintType", { fg = inlay_fg, bg = editor_bg })
+  -- Kursor ustiga kelganda ham ramka yo'q, faqat biroz yorqinroq matn.
+  patch_hl("LspInlayHintReverse", { fg = dark and "#A9ADB5" or "#5C6068", bg = editor_bg })
 
-  -- Bufferline close button (har bir buffer tabida 'x' tugmasi)
-  -- Normal holatda xira, hover/selected da qizil/ko'rinadigan.
+  -- Bufferline: kvadrat tablar, fon editor bilan bir xil, faol tab ajralib turadi.
+  patch_hl("BufferLineFill", { bg = editor_bg })
+  patch_hl("BufferLineBackground", { fg = muted_fg, bg = editor_bg })
+  patch_hl("BufferLineBufferVisible", { fg = muted_fg, bg = editor_bg })
+  patch_hl("BufferLineBufferSelected", { fg = title_fg, bg = tab_selected_bg })
+  patch_hl("BufferLineSeparator", { fg = border_soft, bg = editor_bg })
+  patch_hl("BufferLineSeparatorVisible", { fg = border_soft, bg = editor_bg })
+  patch_hl("BufferLineSeparatorSelected", { fg = border_soft, bg = tab_selected_bg })
+
+  -- Har bir buffer tabida 'x' tugmasi: oddiy holatda xira, tanlanganda qizil.
   local close_fg = dark and "#7A7E85" or "#8C8C8C"  -- muted
   local close_fg_hover = dark and "#FA6675" or "#DB3B4B"  -- red/error
   local close_bg_hover = dark and "#3A2A2A" or "#F5D6D6"
@@ -407,10 +432,10 @@ local function tweak_jb(bg)
   -- Unsafe code
   patch_hl("@unsafe.rust", { bg = rust_unsafe_bg })
 
-  -- Operator & punctuation - slightly dimmer than default text for hierarchy
-  patch_hl("@operator.rust", { fg = "#A0A3AB" })
-  patch_hl("@punctuation.bracket.rust", { fg = "#A0A3AB" })
-  patch_hl("@punctuation.delimiter.rust", { fg = "#A0A3AB" })
+  -- Operator & punctuation - matndan biroz xira, lekin endi rejimga qarab.
+  patch_hl("@operator.rust", { fg = rust_punct_fg })
+  patch_hl("@punctuation.bracket.rust", { fg = rust_punct_fg })
+  patch_hl("@punctuation.delimiter.rust", { fg = rust_punct_fg })
 
   -- Terminal colors (Rider/RustRover ANSI palette) so :terminal matches editor
   local term_colors = dark and {
@@ -717,6 +742,9 @@ end
 function M.setup()
   -- LazyVim temani qo'llaguncha faqat fon rejimini tayyorlaymiz.
   vim.o.background = M.system_background()
+
+  local family, mode = parse_state()
+  M._status = family .. " · " .. mode
 
   local group = vim.api.nvim_create_augroup("PersistColorscheme", { clear = true })
 

@@ -37,6 +37,7 @@ The following sections explain why each step exists.
 | **Theme choice persists** | The family you pick with `<leader>uC` is written to `~/.local/state/nvim/colorscheme`. It is restored on the next Neovim launch. |
 | **`system` mode** | When the desktop switches dark/light (Noctalia, GNOME, other freedesktop portals), Neovim colors update **live**. |
 | **`jb` theme** | Tuned to look like RustRover / IntelliJ New UI: Rust syntax, inlay hints, terminal colors, tab close buttons. |
+| **IntelliJ-style layout** | Breadcrumbs sit **above** the code (winbar), tabs are square, the gutter is stable, the right margin appears only for Rust/Lua, and the statusline shows a `jb · system` indicator. |
 | **Rust tooling** | `rustaceanvim` (rust-analyzer), LSPs via Mason, optional RustOwl (only when `cargo` exists). |
 | **Per-machine state** | The state file is not in git — Ubuntu and Fedora never overwrite each other's theme choice. |
 
@@ -255,6 +256,8 @@ Two common causes:
 │   ├── config/
 │   │   ├── theme.lua         # Theme state, system watcher, picker, jb colors
 │   │   ├── keymaps.lua       # <leader>uC and theme commands
+│   │   ├── winbar.lua        # Top breadcrumbs (navic)
+│   │   ├── autocmds.lua      # Per-filetype right margin
 │   │   ├── lazy.lua          # lazy.nvim bootstrap
 │   │   ├── options.lua       # Neovim options
 │   │   └── terminal.lua      # Terminal window and colors

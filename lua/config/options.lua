@@ -12,11 +12,15 @@ local opt = vim.opt
 -- Kursor qatorini ham raqamda, ham matnda yoritish
 opt.cursorlineopt = "both"
 
--- Chap ustunda doimiy bo'sh joy bo'lmasin:
--- sign faqat kerak bo'lganda ko'rinadi, fold ustuni yo'q.
-opt.signcolumn = "auto"
+-- Chap gutter barqaror: diagnostic paydo bo'lganda kod o'ngga siljimaydi.
+-- IntelliJ da ham belgilar ustuni doim bor. Narxi — 1 belgi doim band.
+opt.signcolumn = "yes:1"
 opt.foldcolumn = "0"
 opt.numberwidth = 4
+
+-- Breadcrumbs yuqorida, kod ustida (IntelliJ/RustRover uslubi).
+-- Expression bo'lgani uchun navic keyin yuklansa ham xato bermaydi.
+opt.winbar = "%{%v:lua.require('config.winbar').get()%}"
 
 -- Kursor atrofida ko'proq bo'sh joy — kod "nafas oladi"
 opt.scrolloff = 8
@@ -35,8 +39,8 @@ opt.cmdheight = 0
 -- Uzun qatorlar uchun yumshoq belgi
 opt.showbreak = "↳ "
 
--- Kod ustunligi chegarasi — Rust uchun 100 belgi
-opt.colorcolumn = "100"
+-- Kod ustunligi chegarasi endi faqat kerakli fayllarda (autocmds.lua).
+-- Ilgari hamma faylga, jumladan markdown/JSON'ga ham chiziq chizardi.
 
 -- ── Chiroyli chegaralar ─────────────────────────────────────────────
 -- Vertikal/horizontal split chiziqlari va boshqa belgilar.

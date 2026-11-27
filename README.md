@@ -36,6 +36,7 @@ Keyingi bo'limlarda har bir qadam nima uchun qilingani tushuntirilgan.
 | **Tema tanlovi saqlanadi** | `<leader>uC` bilan tanlagan oilangiz `~/.local/state/nvim/colorscheme` ga yoziladi. Neovim qayta ochilganda shu tema tiklanadi. |
 | **`system` rejimi** | Desktop dark/light rejimi o'zgarganda (Noctalia, GNOME va boshqa freedesktop portal'lar) Neovim rangi **jonli** yangilanadi. |
 | **`jb` temasi** | RustRover / IntelliJ New UI ko'rinishiga yaqinlashtirilgan: Rust sintaksisi, inlay hint'lar, terminal rangi, tab yopish tugmalari. |
+| **IntelliJ uslubidagi joylashuv** | Breadcrumbs kod **ustida** (winbar), tablar kvadrat, chap gutter barqaror, o'ng chegara faqat Rust/Lua'da, statuslineda `jb · system` indikatori bor. |
 | **Rust asboblari** | `rustaceanvim` (rust-analyzer), Mason orqali LSP'lar, ixtiyoriy RustOwl (faqat `cargo` bor bo'lsa). |
 | **Har mashina mustaqil** | State fayli git'ga kirmaydi — Ubuntu va Fedora bir-birining themesini o'zgartirmaydi. |
 
@@ -254,6 +255,8 @@ Ikki sabab bo'lishi mumkin:
 │   ├── config/
 │   │   ├── theme.lua         # Tema state'i, system kuzatuv, picker, jb ranglari
 │   │   ├── keymaps.lua       # <leader>uC va tema buyruqlari
+│   │   ├── winbar.lua        # Yuqori breadcrumbs (navic)
+│   │   ├── autocmds.lua      # Fayl turi bo'yicha o'ng chegara
 │   │   ├── lazy.lua          # lazy.nvim bootstrap
 │   │   ├── options.lua       # Neovim sozlamalari
 │   │   └── terminal.lua      # Terminal oynasi va ranglar

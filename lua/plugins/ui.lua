@@ -103,8 +103,8 @@ return {
     },
   },
 
-  -- ── Breadcrumbs (lualine ga ulanadi) ────────────────────────────
-  -- Statusline da qaysi funksiya/struct ichida ekaningiz ko'rinadi.
+  -- ── Breadcrumbs (winbar ga ulanadi) ─────────────────────────────
+  -- Kod ustida qaysi funksiya/struct ichida ekaningiz ko'rinadi.
   -- lazy=false: LspAttach autocmd'ini erta ro'yxatdan o'tkazish uchun
   -- (aks holda LSP attach eventini o'tkazib yuboradi).
   {
@@ -130,7 +130,8 @@ return {
         mode = "buffers",
         show_buffer_close_icons = true,
         show_close_icon = false,
-        separator_style = "slant",
+        -- IntelliJ New UI tablari kvadrat, 1px ajratgich bilan (slant emas).
+        separator_style = "thin",
         indicator = { style = "underline" },
         buffer_close_icon = "󰅖",
         close_icon = "",
@@ -147,26 +148,20 @@ return {
     },
   },
 
-  -- ── Chiroyliroq lualine + breadcrumbs ───────────────────────────
+  -- ── Lualine: faqat tema indikatori ──────────────────────────────
+  -- Breadcrumbs endi yuqorida (config/winbar.lua), pastda takrorlanmaydi.
+  -- Bu yerda faqat `jb · system` kabi qisqa holat ko'rsatiladi.
   {
     "nvim-lualine/lualine.nvim",
     opts = function(_, opts)
-      -- Tema "auto" — LazyVim default. Tema o'zgarganda lualine ham
-      -- avtomatik moslashadi (<leader>uC bilan boshqa tema tanlansa ham).
-
-      -- Breadcrumbs ni lualine_c ning boshiga qo'shamiz.
-      -- pcall(require) — navic LspAttach da yuklanadi, hali yuklanmagan
-      -- bo'lsa xato bermaydi va keyingi renderda ko'rinadi.
-      table.insert(opts.sections.lualine_c, 1, {
-        function()
-          return require("nvim-navic").get_location()
-        end,
-        cond = function()
-          local ok, navic = pcall(require, "nvim-navic")
-          return ok and navic.is_available()
-        end,
-      })
-
+      if opts.sections and opts.sections.lualine_x then
+        table.insert(opts.sections.lualine_x, 1, {
+          function()
+            return require("config.theme").status()
+          end,
+          desc = "Tema va rejim",
+        })
+      end
       return opts
     end,
   },
